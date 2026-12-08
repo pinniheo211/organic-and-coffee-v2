@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { PageMotion } from "@/components/page-motion";
 import { SiteIntro } from "@/components/site-intro";
+import { QueryProvider } from "@/components/query-provider";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -45,16 +46,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${dmSans.variable} ${coconat.variable} ${casaLeru.variable} h-full`}>
-      <body className="min-h-full bg-paper font-sans text-[1.05rem] leading-relaxed text-ink antialiased">
+      <body className="flex min-h-svh flex-col bg-paper font-sans text-[1.05rem] leading-relaxed text-ink antialiased">
         <a className="skip-link" href="#content">
           Skip to content
         </a>
-        <CartProvider>
-          <SiteIntro />
-          <Header />
-          <main id="content" tabIndex={-1}><PageMotion>{children}</PageMotion></main>
-          <Footer />
-        </CartProvider>
+        <QueryProvider>
+          <CartProvider>
+            <SiteIntro />
+            <Header />
+            <main id="content" tabIndex={-1} className="flex-1"><PageMotion>{children}</PageMotion></main>
+            <Footer />
+          </CartProvider>
+        </QueryProvider>
       </body>
     </html>
   );

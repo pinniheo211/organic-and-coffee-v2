@@ -10,7 +10,15 @@ import { nav } from "@/lib/site";
 const MENU_DURATION = 0.6;
 const MENU_EASE = "power3.inOut";
 
-export function MobileNavigation({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MobileNavigation({
+  open,
+  onClose,
+  loggedIn = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  loggedIn?: boolean;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const unlockRef = useRef<((restoreScroll?: boolean) => void) | null>(null);
   const lockedPath = useRef<string | null>(null);
@@ -170,10 +178,36 @@ export function MobileNavigation({ open, onClose }: { open: boolean; onClose: ()
               See our menu
             </Link>
           </li>
+          {ready && count > 0 ? (
+            <li data-menu-item>
+              <Link
+                href="/shop/checkout"
+                onNavigate={onNavigate}
+                aria-current={pathname === "/shop/checkout" ? "page" : undefined}
+                className="block border-b border-current/15 py-3 font-serif text-2xl text-[var(--leaf)] transition-colors hover:text-paper"
+              >
+                Continue to checkout
+              </Link>
+            </li>
+          ) : null}
         </ul>
       </nav>
       <div data-menu-item className="grid shrink-0 grid-cols-2 gap-3 border-t border-current/20 pt-6">
-        <Link href="/login" onNavigate={onNavigate} className="btn w-full">Sign in</Link>
+        {loggedIn ? (
+          <Link
+            href="/account"
+            onNavigate={onNavigate}
+            className="btn-line inline-flex min-h-11 items-center justify-center gap-2"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <span>Account</span>
+          </Link>
+        ) : (
+          <Link href="/login" onNavigate={onNavigate} className="btn w-full">Sign in</Link>
+        )}
         <Link href="/shop/basket" onNavigate={onNavigate} aria-label={basketLabel} className="btn-line inline-flex min-h-11 items-center justify-center gap-2">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 8h16l-1.2 12H5.2L4 8Z" stroke="currentColor" strokeWidth="1.5" />

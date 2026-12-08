@@ -19,6 +19,8 @@ export function PageMotion({ children }: { children: ReactNode }) {
     const container = root.current;
     if (!container) return;
 
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+
     // Header and footer links stay mounted across pages. Mobile browsers
     // scroll a focused footer link back into view after the route changes.
     const active = document.activeElement;

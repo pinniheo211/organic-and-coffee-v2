@@ -1,6 +1,5 @@
 import { PageHero } from "@/components/page-hero";
 import { ShopCatalog } from "@/components/shop-catalog";
-import { products } from "@/lib/catalog";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,7 +15,7 @@ export default function ShopPage() {
         Whole foods from the Stirling shelves. Choose home delivery or click and collect at Druid
         Avenue.
       </PageHero>
-      <ShopCatalog products={products} />
+      <ShopCatalog />
     </article>
   );
 }

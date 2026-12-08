@@ -9,6 +9,8 @@ export const categories = [
 export type Category = (typeof categories)[number];
 
 export type Product = {
+  id?: string;
+  available?: boolean;
   slug: string;
   name: string;
   category: Category;
@@ -579,6 +581,4 @@ export function getProduct(slug: string) {
   return products.find((product) => product.slug === slug);
 }
 
-export function formatPrice(cents: number) {
-  return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(cents / 100);
-}
+export { formatPrice } from "./format-price";

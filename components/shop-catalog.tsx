@@ -1,11 +1,13 @@
 "use client";
 
-import { useCart } from "@/components/cart-provider";
-import { categories, formatPrice, type Category, type Product } from "@/lib/catalog";
-import { Leaf, Minus, Plus, X } from "lucide-react";
+import type { Product } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format-price";
+import { Leaf, Minus, Plus, X, Loader2, ArrowRight, ShoppingBasket } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useCategoriesQuery, useInfiniteProductsQuery } from "@/store/product";
+import { getCartMutationErrorMessage, useAddCartLineMutation } from "@/store/cart";
 
 const sortOptions = [
   { id: "featured", label: "Our selection" },
@@ -16,34 +18,99 @@ const sortOptions = [
 
 type SortOrder = (typeof sortOptions)[number]["id"];
 
-function BasketToast({ message, exiting }: { message: string; exiting: boolean }) {
+function ProductCardSkeleton() {
+  return (
+    <li className="min-w-0" aria-hidden="true">
+      <div className="block h-full w-full text-left">
+        <div className="aspect-[4/3] animate-pulse bg-sage motion-reduce:animate-none" />
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="h-6 w-2/3 animate-pulse bg-sage motion-reduce:animate-none" />
+          <span className="h-4 w-14 animate-pulse bg-sage motion-reduce:animate-none" />
+        </div>
+        <span className="mt-2 block h-3 w-1/3 animate-pulse bg-sage motion-reduce:animate-none" />
+        <span className="mt-3 block h-4 w-full animate-pulse bg-sage motion-reduce:animate-none" />
+        <span className="mt-2 block h-4 w-4/5 animate-pulse bg-sage motion-reduce:animate-none" />
+      </div>
+    </li>
+  );
+}
+
+function BasketToast({ message, exiting, isError = false }: { message: string; exiting: boolean; isError?: boolean }) {
   return (
     <div
       className={`basket-toast fixed bottom-4 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-md items-center justify-between gap-4 p-4 text-paper shadow-lg sm:bottom-6 sm:right-6${exiting ? " is-exiting" : ""}`}
       style={{ backgroundColor: "var(--forest)" }}
-      role="status"
+      role={isError ? "alert" : "status"}
       aria-live="polite"
     >
-      <span>{message}</span>
-      <Link className="shrink-0 underline underline-offset-4" href="/shop/basket">
-        View basket
-      </Link>
+      <span className="flex min-w-0 items-center gap-2.5">
+        {!isError ? <ShoppingBasket size={24} strokeWidth={1.8} className="shrink-0" aria-hidden="true" /> : null}
+        <span>{message}</span>
+      </span>
+      {!isError ? (
+        <Link className="btn inline-flex min-h-11 shrink-0 items-center gap-2 bg-paper px-4 py-2 text-sm font-medium text-forest shadow-lg transition hover:-translate-y-0.5 hover:bg-white hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper" href="/shop/basket">
+          View basket <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ) : null}
     </div>
   );
 }
 
-export function ShopCatalog({ products }: { products: Product[] }) {
-  const { add } = useCart();
-  const [category, setCategory] = useState<Category | "All">("All");
+export function ShopCatalog() {
+  const addCartLine = useAddCartLineMutation();
+  const [category, setCategory] = useState("All");
   const [sort, setSort] = useState<SortOrder>("featured");
   const [selected, setSelected] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [notification, setNotification] = useState<string | null>(null);
+  const [notificationIsError, setNotificationIsError] = useState(false);
   const [notificationId, setNotificationId] = useState(0);
   const [notificationExiting, setNotificationExiting] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const addInFlight = useRef(false);
   const notificationTimeout = useRef<number | null>(null);
   const notificationExitTimeout = useRef<number | null>(null);
+
+  // TanStack Query integration
+  const {
+    data: apiCategories,
+    isLoading: isCategoriesLoading,
+    isError: isCategoriesError,
+  } = useCategoriesQuery();
+  const categories = Array.isArray(apiCategories) ? apiCategories : [];
+  const apiCategory = categories.find(
+    (item) => item.name.toLowerCase() === category.toLowerCase(),
+  )?.slug;
+  const {
+    data: apiProductsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isProductsLoading,
+    isError: isProductsError,
+    isFetchNextPageError,
+  } = useInfiniteProductsQuery({
+    category: category === "All"
+      ? undefined
+      : apiCategory ?? category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    pageSize: 12,
+  });
+
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) void fetchNextPage();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   useEffect(() => {
     if (selected && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
@@ -54,15 +121,29 @@ export function ShopCatalog({ products }: { products: Product[] }) {
     if (notificationExitTimeout.current !== null) window.clearTimeout(notificationExitTimeout.current);
   }, []);
 
+  const effectiveProducts = useMemo(() =>
+    apiProductsData?.pages.flatMap((page) => page.items).map((item) => ({
+        id: item.id,
+        available: item.available,
+        slug: item.slug,
+        name: item.name,
+        category: item.category as Product["category"],
+        price: item.price,
+        unit: item.unit,
+        summary: item.summary || item.description || "",
+        image: item.image,
+        imageFit: item.imageFit || "contain",
+      })) ?? [],
+  [apiProductsData]);
+
   const visible = useMemo(() => {
-    const filtered = products.filter((product) => category === "All" || product.category === category);
-    const sorted = [...filtered];
+    const sorted = [...effectiveProducts];
 
     if (sort === "price-low") sorted.sort((a, b) => a.price - b.price);
     if (sort === "price-high") sorted.sort((a, b) => b.price - a.price);
     if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [category, products, sort]);
+  }, [effectiveProducts, sort]);
 
   function openProduct(product: Product) {
     setSelected(product);
@@ -74,10 +155,24 @@ export function ShopCatalog({ products }: { products: Product[] }) {
     setSelected(null);
   }
 
-  function addSelected() {
-    if (!selected) return;
-    add(selected.slug, quantity);
-    setNotification(`Added to basket: ${quantity} × ${selected.name}`);
+  async function addSelected() {
+    if (!selected || addInFlight.current) return;
+    if (!selected.id) {
+      setNotification("This product is not available to add right now.");
+      setNotificationIsError(true);
+    } else {
+      addInFlight.current = true;
+      try {
+        await addCartLine.mutateAsync({ productId: selected.id, quantity, kind: "shop" });
+        setNotification(`Added to basket: ${quantity} × ${selected.name}`);
+        setNotificationIsError(false);
+      } catch (error) {
+        setNotification(getCartMutationErrorMessage(error));
+        setNotificationIsError(true);
+      } finally {
+        addInFlight.current = false;
+      }
+    }
     setNotificationId((current) => current + 1);
     setNotificationExiting(false);
     if (notificationTimeout.current !== null) window.clearTimeout(notificationTimeout.current);
@@ -96,23 +191,31 @@ export function ShopCatalog({ products }: { products: Product[] }) {
             aria-label="Shop categories"
             className="-mx-1 flex min-w-0 flex-wrap gap-2 px-1 pb-1 md:mx-0 md:flex-col md:flex-nowrap md:px-0 md:pb-0"
           >
-            {(["All", ...categories] as const).map((item) => {
-              const active = item === category;
+            {[
+              { name: "All products", value: "All" },
+              ...categories.map((item) => ({ name: item.name, value: item.name })),
+            ].map((item) => {
+              const active = item.value === category;
               return (
                 <button
-                  key={item}
+                  key={item.value}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setCategory(item)}
+                  onClick={() => {
+                    setCategory(item.value);
+                    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+                  }}
                   className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-left text-sm transition-colors ${
                     active ? "shop-filter-active" : "text-ink/75 hover:bg-paper hover:text-forest"
                   }`}
                 >
-                  {item === "All" ? "All products" : item}
+                  {item.name}
                 </button>
               );
             })}
           </nav>
+          {isCategoriesLoading ? <p className="px-3 pt-2 text-sm text-ink/60" role="status">Loading categories</p> : null}
+          {isCategoriesError ? <p className="px-3 pt-2 text-sm text-ember" role="alert">Couldn’t load categories.</p> : null}
         </aside>
 
         <div className="min-w-0">
@@ -146,7 +249,16 @@ export function ShopCatalog({ products }: { products: Product[] }) {
             </div> */}
           </div>
 
-          {visible.length === 0 ? (
+          {isProductsLoading ? (
+            <div className="pt-5" role="status" aria-live="polite">
+              <span className="sr-only">Loading products…</span>
+              <ul aria-hidden="true" className="grid gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }, (_, index) => <ProductCardSkeleton key={index} />)}
+              </ul>
+            </div>
+          ) : isProductsError && !apiProductsData ? (
+            <p className="py-16 text-ink/60" role="alert">Couldn’t load products. Please try again later.</p>
+          ) : visible.length === 0 ? (
             <p className="py-16 text-ink/60">No products in this category yet.</p>
           ) : (
             <ul data-reveal className="grid gap-x-4 gap-y-8 pt-5 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-10 sm:pt-6 lg:grid-cols-3 xl:grid-cols-4">
@@ -188,6 +300,18 @@ export function ShopCatalog({ products }: { products: Product[] }) {
               ))}
             </ul>
           )}
+          {hasNextPage || isFetchingNextPage ? (
+            <div ref={loadMoreRef} className="flex min-h-16 items-center justify-center py-5" aria-live="polite">
+              {isFetchingNextPage ? (
+                <span className="inline-flex items-center gap-2 text-sm text-ink/60">
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading more products
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {isFetchNextPageError ? (
+            <p className="py-4 text-sm text-ember" role="alert">Couldn’t load more products. Scroll to retry.</p>
+          ) : null}
         </div>
       </div>
 
@@ -242,7 +366,7 @@ export function ShopCatalog({ products }: { products: Product[] }) {
                     type="button"
                     className="grid size-11 place-items-center disabled:opacity-40"
                     aria-label={`Decrease quantity of ${selected.name}`}
-                    disabled={quantity <= 1}
+                    disabled={quantity <= 1 || addCartLine.isPending}
                     onClick={() => {
                       setQuantity((current) => Math.max(1, current - 1));
                     }}
@@ -254,7 +378,8 @@ export function ShopCatalog({ products }: { products: Product[] }) {
                     type="button"
                     className="grid size-11 place-items-center"
                     aria-label={`Increase quantity of ${selected.name}`}
-                    onClick={() => setQuantity((current) => current + 1)}
+                    disabled={quantity >= 99 || addCartLine.isPending}
+                    onClick={() => setQuantity((current) => Math.min(99, current + 1))}
                   >
                     <Plus size={16} aria-hidden="true" />
                   </button>
@@ -264,16 +389,28 @@ export function ShopCatalog({ products }: { products: Product[] }) {
                 <span className="text-ink/60">Subtotal</span>
                 <span className="font-medium tabular-nums">{formatPrice(selected.price * quantity)}</span>
               </p>
-              <button type="button" className="btn mt-5 w-full" onClick={addSelected}>
-                Add {quantity} to basket
+              <button
+                type="button"
+                className="btn mt-5 w-full"
+                onClick={addSelected}
+                disabled={addCartLine.isPending || !selected.id}
+              >
+                {addCartLine.isPending ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                    Adding…
+                  </span>
+                ) : `Add ${quantity} to basket`}
               </button>
+              {selected.available === false ? <p className="mt-3 text-sm text-ember" role="status">Currently unavailable. Availability is checked again at checkout.</p> : null}
+              {!selected.id ? <p className="mt-3 text-sm text-ember" role="alert">This product can’t be added right now.</p> : null}
             </div>
           </article>
-          {notification ? <BasketToast key={notificationId} message={notification} exiting={notificationExiting} /> : null}
+          {notification ? <BasketToast key={notificationId} message={notification} exiting={notificationExiting} isError={notificationIsError} /> : null}
         </dialog>
       ) : null}
       {!selected && notification ? (
-        <BasketToast key={notificationId} message={notification} exiting={notificationExiting} />
+        <BasketToast key={notificationId} message={notification} exiting={notificationExiting} isError={notificationIsError} />
       ) : null}
     </div>
   );

@@ -1,4 +1,5 @@
 import { AccountPage } from "@/components/account-page";
+import { LoginAccess } from "@/components/login-access";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <AccountPage mode="login" />;
+  return <LoginAccess><AccountPage mode="login" /></LoginAccess>;
 }

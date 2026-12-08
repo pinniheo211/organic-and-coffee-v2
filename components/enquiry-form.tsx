@@ -2,6 +2,8 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { email } from "@/lib/site";
+import { useSubmitEnquiryMutation } from "@/store/order";
+import { Loader2, CheckCircle2 } from "lucide-react";
 
 type EnquiryFormProps = {
   intent: "supply" | "visit";
@@ -10,27 +12,48 @@ type EnquiryFormProps = {
 export function EnquiryForm({ intent }: EnquiryFormProps) {
   const base = useId();
   const [noted, setNoted] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const supply = intent === "supply";
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const enquiryMutation = useSubmitEnquiryMutation();
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "");
+    const emailValue = String(data.get("email") ?? "");
     const phone = String(data.get("phone") ?? "").trim();
-    const lines = [
-      `Name: ${String(data.get("name") ?? "")}`,
-      supply ? `Business: ${String(data.get("business") ?? "")}` : null,
-      `Email: ${String(data.get("email") ?? "")}`,
-      phone ? `Phone: ${phone}` : null,
-      "",
-      String(data.get("message") ?? ""),
-    ].filter((line): line is string => line !== null);
+    const business = supply ? String(data.get("business") ?? "").trim() : "";
+    const messageContent = String(data.get("message") ?? "");
 
-    const subject = encodeURIComponent(
-      supply ? "Regular order enquiry" : "Message for the Organic Market",
-    );
-    const body = encodeURIComponent(lines.join("\n"));
-    setNoted(true);
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    try {
+      await enquiryMutation.mutateAsync({
+        intent: supply ? "supply" : "general",
+        name,
+        business: supply && business ? business : null,
+        email: emailValue,
+        phone: phone || null,
+        message: messageContent,
+      });
+      setSubmitted(true);
+    } catch {
+      // Fallback to mailto if backend endpoint is unavailable
+      const lines = [
+        `Name: ${name}`,
+        supply && business ? `Business: ${business}` : null,
+        `Email: ${emailValue}`,
+        phone ? `Phone: ${phone}` : null,
+        "",
+        messageContent,
+      ].filter((line): line is string => line !== null);
+
+      const subject = encodeURIComponent(
+        supply ? "Regular order enquiry" : "Message for the Organic Market",
+      );
+      const body = encodeURIComponent(lines.join("\n"));
+      setNoted(true);
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    }
   }
 
   return (
@@ -72,14 +95,32 @@ export function EnquiryForm({ intent }: EnquiryFormProps) {
         />
       </div>
       <div className="enquiry-form-footer mt-6">
-        <button className="btn enquiry-submit" type="submit">
-          {supply ? "Email this order enquiry" : "Email the shop"}
+        <button
+          className="btn enquiry-submit inline-flex items-center gap-2"
+          type="submit"
+          disabled={enquiryMutation.isPending}
+        >
+          {enquiryMutation.isPending ? (
+            <>
+              <Loader2 className="animate-spin" size={18} />
+              <span>Sending enquiry...</span>
+            </>
+          ) : (
+            <span>{supply ? "Send order enquiry" : "Send message"}</span>
+          )}
         </button>
-        <p className="enquiry-form-note" role="status">
-          {noted
-            ? `If your email app did not open, write directly to ${email}.`
-            : `This opens your email app, addressed to ${email}.`}
-        </p>
+        {submitted ? (
+          <p className="mt-3 flex items-center gap-2 text-sm text-forest" role="status">
+            <CheckCircle2 size={18} />
+            <span>Thank you! Your enquiry has been received by the team.</span>
+          </p>
+        ) : (
+          <p className="enquiry-form-note" role="status">
+            {noted
+              ? `If your email app did not open, write directly to ${email}.`
+              : `Submitted directly to the Stirling store.`}
+          </p>
+        )}
       </div>
     </form>
   );

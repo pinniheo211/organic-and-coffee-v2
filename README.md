@@ -20,6 +20,31 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## API integration status
+
+TanStack Query is provided by `components/query-provider.tsx` in the root layout.
+Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_API_BASE_URL` to the actual
+backend URL including `/api/v1`, and restart the development server.
+
+`store/index.ts` sends cookies with requests, supports CSRF, version and
+idempotency headers, and exposes structured API errors. Tokens are not stored in
+localStorage. `store/` provides TanStack Query hooks, divided domain types (`store/types/`),
+and Zod validation schemas (`store/validations/`).
+Queries accept cancellation signals; mutations do not automatically retry.
+
+**Integration is not complete:** the supplied OpenAPI has no response schemas or
+auth endpoints, and the declared `/session` URL returned 404 when checked.
+Query response values deliberately remain `unknown` until the real contract is
+available. Existing screens still use their current demo data; the new queries
+are not yet connected to those screens. Confirm the session response, cookie
+name, CSRF flow, auth endpoints and their request/response schemas before
+connecting account forms and route protection. The older backend blueprint has
+different endpoint paths and must not be used as an assumed live API contract.
+
+Next.js 16 names middleware `proxy.ts`. Adding an auth proxy also requires
+removing `output: 'export'` from `next.config.ts` and deploying a Next.js server.
+The proxy and that deployment change are pending the actual auth contract.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
