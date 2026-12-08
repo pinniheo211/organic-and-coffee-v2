@@ -334,7 +334,7 @@ export function CheckoutForm({ profile }: { profile?: User }) {
           </div>
           <div className="sm:col-span-2">
             <dt className="eyebrow">Payment</dt>
-            <dd className="mt-2 text-sm text-ink/80">{quote.paymentMethod === "manual" ? "Manual payment · the shop will confirm next steps" : "Card payment via Stripe Checkout · Visa supported; other card brands may also be available"}</dd>
+            <dd className="mt-2 text-sm text-ink/80">{quote.paymentMethod === "manual" ? "Manual payment · the shop will confirm next steps" : "Demo card payment · no payment provider is contacted and no charge is made"}</dd>
           </div>
         </dl>
 
@@ -471,7 +471,7 @@ export function CheckoutForm({ profile }: { profile?: User }) {
               </label>
               <label className={`flex cursor-pointer items-start gap-3 border p-4 ${paymentMethod === "stripe" ? "border-forest bg-sage" : "border-line bg-paper"}`}>
                 <input className="mt-1 accent-forest" type="radio" name="paymentMethod" value="stripe" checked={paymentMethod === "stripe"} onChange={() => setPaymentMethod("stripe")} />
-                <span><span className="block text-sm font-medium">Card payment</span><span className="mt-1 block text-xs leading-5 text-ink/60">Visa is supported. Stripe Checkout may accept other card brands. Enter your card details on Stripe’s secure checkout page.</span></span>
+                <span><span className="block text-sm font-medium">Card payment (demo)</span><span className="mt-1 block text-xs leading-5 text-ink/60">Continue through the demo order flow. No card details or payment requests are sent.</span></span>
               </label>
             </div>
           </fieldset>

@@ -100,6 +100,9 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
       <p className="mb-6 text-sm text-ink/60">
         {registering ? "Create an account for a quicker shop." : "Sign in to your account."}
       </p>
+      <p className="mb-6 border-l-2 border-forest/40 bg-recess px-4 py-3 text-sm leading-6 text-ink/75">
+        Local demo only. Use sample details; passwords are never sent to a server or saved.
+      </p>
 
       <form onSubmit={onSubmit} className="grid gap-5" noValidate>
         {registering ? (

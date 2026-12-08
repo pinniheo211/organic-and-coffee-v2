@@ -1,15 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import {
-  CardNumberElement,
-  CardExpiryElement,
-  CardCvcElement,
-  Elements,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CreditCard, Leaf, Loader2, Plus, Trash2, X } from "lucide-react";
 import { ApiError, apiRequest } from "@/store";
@@ -28,20 +19,6 @@ interface ApiEnvelope<T> {
 }
 
 const paymentMethodsKey = ["account", "payment-methods"] as const;
-const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
-
-const elementOptions = {
-  style: {
-    base: {
-      color: "#25291f",
-      fontFamily: "inherit",
-      fontSize: "14px",
-      "::placeholder": { color: "#77796f" },
-    },
-    invalid: { color: "#9a3d2e" },
-  },
-};
 
 function unwrapData<T>(response: ApiEnvelope<T> | T): T {
   if (response && typeof response === "object" && "data" in response) {
@@ -108,7 +85,7 @@ export function CreditCardPanel() {
       </div>
 
       <p className="mt-5 border-l-2 border-forest/40 bg-recess px-4 py-3 text-sm leading-6 text-ink/75">
-        A saved card is used only when you actively choose it at checkout. It will not be charged automatically.
+        Saved cards are sample data for this local demo. They cannot be used to make a payment.
       </p>
 
       {pageError ? <p className="mt-5 flex items-start gap-2 text-sm text-ember" role="alert"><AlertCircle size={17} className="mt-0.5 shrink-0" />{pageError}</p> : null}
@@ -160,19 +137,11 @@ export function CreditCardPanel() {
             <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
               <div>
                 <h3 id="add-card-heading" className="font-serif text-2xl">Add a card</h3>
-                <p className="mt-1 text-sm text-ink/60">Your card details are sent securely to Stripe.</p>
+                <p className="mt-1 text-sm text-ink/60">This is a local demo. Card details are not sent or charged.</p>
               </div>
               <button type="button" onClick={() => setIsFormOpen(false)} className="p-2 text-ink/60 hover:bg-recess" aria-label="Close add card form"><X size={20} /></button>
             </div>
-            {!publishableKey || !stripePromise ? (
-              <p className="mt-6 border border-ember/30 bg-ember/5 p-4 text-sm text-ember" role="alert">
-                Card setup is unavailable. Please configure the Stripe publishable key and try again.
-              </p>
-            ) : (
-              <Elements stripe={stripePromise}>
-                <AddCardForm onClose={() => setIsFormOpen(false)} onAdded={() => queryClient.invalidateQueries({ queryKey: paymentMethodsKey })} />
-              </Elements>
-            )}
+            <AddCardForm onClose={() => setIsFormOpen(false)} onAdded={() => queryClient.invalidateQueries({ queryKey: paymentMethodsKey })} />
           </div>
         </div>
       ) : null}
@@ -181,20 +150,21 @@ export function CreditCardPanel() {
 }
 
 function AddCardForm({ onClose, onAdded }: { onClose: () => void; onAdded: () => Promise<unknown> }) {
-  const stripe = useStripe();
-  const elements = useElements();
   const submittingRef = useRef(false);
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cardholderName, setCardholderName] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [cvc, setCvc] = useState("");
   const [isCvcFocused, setIsCvcFocused] = useState(false);
 
-  const canSubmit = useMemo(() => Boolean(stripe && elements && consent && cardholderName.trim() && !isSubmitting), [stripe, elements, consent, cardholderName, isSubmitting]);
+  const canSubmit = useMemo(() => Boolean(consent && cardholderName.trim() && cardNumber.replace(/\D/g, "").length >= 12 && expiry.trim() && cvc.trim() && !isSubmitting), [consent, cardholderName, cardNumber, expiry, cvc, isSubmitting]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submittingRef.current || !stripe || !elements || !consent || !cardholderName.trim()) return;
+    if (submittingRef.current || !canSubmit || !cardholderName.trim()) return;
     submittingRef.current = true;
     setIsSubmitting(true);
     setError(null);
@@ -204,21 +174,9 @@ function AddCardForm({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
         { method: "POST", body: { consent: true } },
       );
       const { clientSecret } = unwrapData(setupResponse);
-      const card = elements.getElement(CardNumberElement);
-      if (!card) throw new Error("Card details are not ready. Please try again.");
-
-      const result = await stripe.confirmCardSetup(clientSecret, {
-        payment_method: {
-          card,
-          billing_details: { name: cardholderName.trim() },
-        },
-      });
-      if (result.error) throw new Error(result.error.message || "Stripe couldn’t confirm this card.");
-      if (!result.setupIntent?.id) throw new Error("Stripe did not return a setup confirmation. Please try again.");
-
       await apiRequest("/me/payment-methods/confirm-setup", {
         method: "POST",
-        body: { setupIntentId: result.setupIntent.id },
+        body: { setupIntentId: clientSecret, cardholderName: cardholderName.trim(), last4: cardNumber.replace(/\D/g, "").slice(-4), expiry },
       });
       await onAdded();
       onClose();
@@ -250,7 +208,7 @@ function AddCardForm({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
               </div>
               <div className="add-card-preview__expiry">
                 <span className="add-card-preview__caption">Expires</span>
-                <span className="add-card-preview__value">MM / YY</span>
+                <span className="add-card-preview__value">{expiry || "MM / YY"}</span>
               </div>
             </div>
           </div>
@@ -263,22 +221,22 @@ function AddCardForm({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
             <span className="add-card-preview__back-mark"><Leaf size={18} strokeWidth={1.7} /> Organic Market</span>
           </div>
         </div>
-        <p className="add-card-preview__note">Your card details stay protected by Stripe.</p>
+        <p className="add-card-preview__note">Use sample values only. Do not enter real card details.</p>
       </div>
 
       <div className="grid min-w-0 gap-4">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink/75">Card number</label>
-          <div className="border border-line bg-white px-3.5 py-3 focus-within:ring-1 focus-within:ring-forest"><CardNumberElement options={elementOptions} /></div>
+          <input aria-label="Card number" inputMode="numeric" autoComplete="off" required value={cardNumber} onChange={(event) => setCardNumber(event.target.value)} placeholder="4242 4242 4242 4242" className="w-full border border-line bg-white px-3.5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-forest" />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink/75">Expiry date</label>
-            <div className="border border-line bg-white px-3.5 py-3 focus-within:ring-1 focus-within:ring-forest"><CardExpiryElement options={elementOptions} /></div>
+            <input aria-label="Expiry date" autoComplete="off" required value={expiry} onChange={(event) => setExpiry(event.target.value)} placeholder="MM / YY" className="w-full border border-line bg-white px-3.5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-forest" />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink/75">CVC</label>
-            <div className="border border-line bg-white px-3.5 py-3 focus-within:ring-1 focus-within:ring-forest"><CardCvcElement options={elementOptions} onFocus={() => setIsCvcFocused(true)} onBlur={() => setIsCvcFocused(false)} /></div>
+            <input aria-label="CVC" inputMode="numeric" autoComplete="off" required value={cvc} onChange={(event) => setCvc(event.target.value)} onFocus={() => setIsCvcFocused(true)} onBlur={() => setIsCvcFocused(false)} placeholder="CVC" className="w-full border border-line bg-white px-3.5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-forest" />
           </div>
         </div>
         <div>
@@ -289,7 +247,7 @@ function AddCardForm({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 accent-forest" />
           <span>I agree to save this card for future payments.</span>
         </label>
-        <p className="text-xs leading-5 text-ink/60">Your card will only be used when you actively select it at checkout. We will not charge it automatically. Visa is supported through card payments; other card brands may also be available.</p>
+        <p className="text-xs leading-5 text-ink/60">Saved cards are sample data for this local demo. No payment method is created with a real payment provider.</p>
         {error ? <p className="flex items-start gap-2 text-sm text-ember" role="alert"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</p> : null}
         <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
           <button type="button" onClick={onClose} disabled={isSubmitting} className="btn-line px-4 py-2 text-sm">Cancel</button>

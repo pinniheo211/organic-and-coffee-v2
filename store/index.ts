@@ -1,3 +1,5 @@
+import { mockApiRequest } from "./mock-api";
+
 export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
 
 export interface RequestOptions {
@@ -105,139 +107,28 @@ export function getAccessToken(): string | null {
   return null;
 }
 
-export function getApiBaseUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (envUrl) return envUrl;
-  return "http://localhost:4000/api/v1";
-}
-
-/**
- * Universal typed API request helper.
- * Attaches JWT Bearer token when available.
- * Uses credentials: "include" to send refresh-token cookie automatically.
- */
+/** Keeps the existing endpoint contract while serving demo data locally. */
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const baseUrl = getApiBaseUrl();
-
   if (!path.startsWith("/")) {
     throw new ApiError("Invalid API path: must start with /", 0, "INVALID_API_PATH");
   }
-
-  const {
-    method = "GET",
-    query,
-    body,
-    signal,
-    idempotencyKey,
-    version,
-    headers: customHeaders = {},
-  } = options;
-
-  const headers = new Headers({
-    Accept: "application/json",
-    ...customHeaders,
-  });
-
-  // Attach JWT access token if available
-  const accessToken = getAccessToken();
-  if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
-  }
-
-  if (body !== undefined && !(body instanceof FormData)) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  if (idempotencyKey) {
-    headers.set("Idempotency-Key", idempotencyKey);
-  }
-
-  if (version !== undefined) {
-    headers.set("If-Match", String(version));
-  }
-
-  const search = new URLSearchParams();
-  if (query) {
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null) {
-        search.set(key, String(value));
-      }
-    }
-  }
-
-  const queryString = search.toString();
-  const url = `${baseUrl}${path}${queryString ? `?${queryString}` : ""}`;
-
-  let requestBody: BodyInit | undefined;
-  if (body !== undefined) {
-    requestBody = body instanceof FormData ? body : JSON.stringify(body);
-  }
-
-  const response = await fetch(url, {
-    method,
-    headers,
-    credentials: "include", // send refresh-token cookie
-    cache: "no-store",
-    body: requestBody,
-    signal,
-  });
-
-  if (response.status === 204) {
-    return null as T;
-  }
-
-  const text = await response.text();
-  let payload: unknown;
   try {
-    payload = text ? JSON.parse(text) : null;
-  } catch {
+    return await mockApiRequest<T>(path, options);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    const mockError = isRecord(error) ? error : {};
     throw new ApiError(
-      "The server returned an unexpected response format.",
-      response.status,
-      "INVALID_RESPONSE",
+      error instanceof Error ? error.message : "The local demo request could not be completed.",
+      typeof mockError.status === "number" ? mockError.status : 500,
+      typeof mockError.code === "string" ? mockError.code : "LOCAL_DEMO_ERROR",
+      mockError.details,
+      "local-demo",
     );
   }
-
-  if (!response.ok) {
-    // On 401, clear stored credentials and redirect to login.
-    // Only redirect if there was a token (session expired), not on every unauthenticated request.
-    if (response.status === 401) {
-      const hadToken = Boolean(getAccessToken());
-      setAccessToken(null);
-      if (typeof window !== "undefined") {
-        // Redirect to login only when a stored token just expired (not a fresh unauthenticated visit)
-        // and we're not already on the login page.
-        if (hadToken && window.location.pathname !== "/login") {
-          window.location.href = "/login";
-        }
-      }
-    }
-
-    const errorObj = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
-    const fallbackMessage =
-      isRecord(payload) && typeof payload.message === "string"
-        ? payload.message
-        : "The request could not be completed.";
-
-    throw new ApiError(
-      typeof errorObj?.message === "string" ? errorObj.message : fallbackMessage,
-      response.status,
-      typeof errorObj?.code === "string"
-        ? errorObj.code
-        : isRecord(payload) && typeof payload.code === "string"
-          ? payload.code
-          : undefined,
-      errorObj?.details ?? (isRecord(payload) ? payload.details : undefined),
-      isRecord(payload) && typeof payload.requestId === "string"
-        ? payload.requestId
-        : undefined,
-    );
-  }
-
-  return payload as T;
 }
 
 /**

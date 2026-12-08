@@ -112,13 +112,13 @@ export function EnquiryForm({ intent }: EnquiryFormProps) {
         {submitted ? (
           <p className="mt-3 flex items-center gap-2 text-sm text-forest" role="status">
             <CheckCircle2 size={18} />
-            <span>Thank you! Your enquiry has been received by the team.</span>
+            <span>Thank you! Your demo enquiry is saved in this browser; it has not been sent to the team.</span>
           </p>
         ) : (
           <p className="enquiry-form-note" role="status">
             {noted
               ? `If your email app did not open, write directly to ${email}.`
-              : `Submitted directly to the Stirling store.`}
+              : `Demo only: submitting saves this message in your browser.`}
           </p>
         )}
       </div>

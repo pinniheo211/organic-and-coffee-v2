@@ -193,13 +193,13 @@ export function OrderConfirmation({ orderId, paymentReturn }: { orderId: string;
 
   return (
     <div className="order-confirmation">
-      {paymentReturn === "success" && order.status === "pending_payment" ? <p className="mb-4 flex items-start gap-2 rounded-sm border border-line bg-paper p-4 text-sm leading-6 text-ink/75" role="status"><Clock3 aria-hidden="true" className="mt-1 size-4 shrink-0 text-forest" />You returned from Stripe. Payment is only confirmed when the shop records it below.</p> : null}
-      {paymentReturn === "cancel" ? <p className="mb-4 flex items-start gap-2 rounded-sm border border-line bg-paper p-4 text-sm leading-6 text-ink/75" role="status"><AlertCircle aria-hidden="true" className="mt-1 size-4 shrink-0 text-ember" />Payment was cancelled before completion. Your order status is shown below; if the Stripe session is still open, you can continue payment.</p> : null}
+      {paymentReturn === "success" && order.status === "pending_payment" ? <p className="mb-4 flex items-start gap-2 rounded-sm border border-line bg-paper p-4 text-sm leading-6 text-ink/75" role="status"><Clock3 aria-hidden="true" className="mt-1 size-4 shrink-0 text-forest" />This demo order does not process a payment. The shop status shown below is sample data.</p> : null}
+      {paymentReturn === "cancel" ? <p className="mb-4 flex items-start gap-2 rounded-sm border border-line bg-paper p-4 text-sm leading-6 text-ink/75" role="status"><AlertCircle aria-hidden="true" className="mt-1 size-4 shrink-0 text-ember" />This demo order has no payment session. Its sample status is shown below.</p> : null}
       <OrderStatusCard order={order} />
       <OrderProgress order={order} />
       <OrderProducts order={order} />
       {order.status === "pending_payment" && (!order.latestPaymentAttempt || order.latestPaymentAttempt.status === "creating") ? <p className="mt-3 text-ink/70" role="status">The payment session is being prepared. This page checks for updates automatically while it is creating.</p> : null}
-      {order.status === "pending_payment" && order.latestPaymentAttempt?.status === "open" && !checkoutUrl ? <p className="mt-3 text-ember" role="alert">The backend has not provided a Stripe checkout link. Contact the shop with your order reference.</p> : null}
+      {order.status === "pending_payment" && order.latestPaymentAttempt?.status === "open" && !checkoutUrl ? <p className="mt-3 text-ember" role="alert">No payment link is available in the local demo.</p> : null}
       {order.status === "pending_payment" && paymentReturn === "success" ? <p className="mt-3 text-ink/70" role="status">Waiting for the shop to confirm payment. This page checks for updates automatically.</p> : null}
       {order.status === "pending_payment" && checkoutUrl && paymentReturn !== "success" ? <a className="btn mt-5 inline-flex" href={checkoutUrl}>Continue to Stripe payment</a> : null}
       {order.status === "pending_payment" && ["failed", "retryable"].includes(order.latestPaymentAttempt?.status ?? "") ? <p className="mt-3 text-ember" role="alert">The payment session could not be created. Please contact the shop with your order reference so the shop can help complete your payment.</p> : null}

@@ -17,7 +17,7 @@ export default function CafeMenuPage() {
         Made for the table in Stirling.
       </PageHero>
 
-      <div className="mx-auto mt-9 max-w-[76rem] px-5">
+      <div className="mx-auto mt-9 max-w-[76rem] px-5 py-10">
         <CafeMenuCatalog
           sidebar={
             <>
