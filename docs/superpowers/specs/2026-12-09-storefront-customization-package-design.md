@@ -2,9 +2,10 @@
 
 ## Goal
 
-Prepare this Next.js storefront as a source-code product that a buyer can rebrand
-without hunting through route and component files. The buyer's main editing
-surface will be one typed TypeScript configuration file. The deliverables are:
+Prepare the front end of this Next.js storefront as a source-code product that a
+buyer can rebrand without hunting through route and component files. The buyer's
+main editing surface will be one typed TypeScript configuration file. The
+deliverables are:
 
 1. A centralized storefront configuration for brand details, contact/location,
    page copy, image references, product catalogue, and café menu.
@@ -14,6 +15,12 @@ surface will be one typed TypeScript configuration file. The deliverables are:
 The Gumroad draft will describe the repository honestly as a customizable
 Next.js storefront starter. The existing checkout is local demo behavior; it
 does not process real payments or connect to a production backend.
+
+Keep every existing route and local demo flow. The `store/` folder is a local
+mock API/data layer and currently does not send requests to an external backend.
+This work does not remove that folder or change its request behavior; it only
+centralizes its buyer-editable catalogue/menu seed data alongside the front-end
+content.
 
 ## Current State
 
@@ -128,9 +135,12 @@ work.
 
 ## Behavior and Error Handling
 
-- This change does not add a CMS, database, or new runtime dependency.
+- This change is limited to the editable front-end content/data source. It does
+  not add a CMS, database, or new runtime dependency.
 - Existing routes and storefront interactions continue to render from local
   configuration data.
+- Keep `store/` and its local mock request behavior in place. No API transport,
+  auth, cart, checkout, or order-flow behavior is changed.
 - TypeScript should catch incorrect configuration shapes during validation.
 - A misspelled or missing public image path still results in a missing asset;
   the guide must show the expected path format and a way to check every image.
@@ -152,6 +162,7 @@ work.
 
 - No CMS or visual admin editor.
 - No real payment processor, backend, hosting, or deployment setup.
+- No removal of `store/`, public routes, or local demo interactions.
 - No changes to Gumroad itself.
 - No visual redesign of the existing storefront.
 - No removal of the demo flows; only their buyer-facing limitations are
