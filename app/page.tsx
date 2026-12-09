@@ -117,7 +117,7 @@ export default function HomePage() {
 
           <RevealImageMask
             src="/assets/store.webp"
-            alt="Wooden shelves and locally sourced goods inside the Organic Market in Stirling"
+            alt="Wooden shelves and locally sourced goods inside the Organic Market"
             sizes="(min-width: 1216px) 576px, (min-width: 768px) 50vw, 100vw"
             className="aspect-square md:col-start-2 md:row-span-2 md:row-start-1 md:aspect-auto"
           />
@@ -158,7 +158,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-[76rem] items-start gap-12 px-5 py-16 md:grid-cols-2 md:py-24" data-pair>
           <div>
             <h2 className="font-casa-leru text-4xl tracking-[-0.03em] md:text-6xl">Visit our market &amp; café</h2>
-            <p className="mt-3 font-serif text-2xl italic text-ink/70">in the heart of Stirling</p>
+            <p className="mt-3 font-serif text-2xl italic text-ink/70">at Adelaide Central Market</p>
             <p className="mt-6 text-lg">
               The Organic Market and Café
               <br />
@@ -182,8 +182,8 @@ export default function HomePage() {
             </p>
           </div>
           <iframe
-            title="Map of 5 Druid Avenue, Stirling"
-            src="https://maps.google.com/maps?q=5%20Druid%20Avenue%20Stirling%20SA%205152&z=15&output=embed"
+            title="Map of Adelaide Central Market, 44–60 Gouger Street"
+            src="https://maps.google.com/maps?q=Adelaide%20Central%20Market%2044-60%20Gouger%20Street%20Adelaide%20SA%205000&z=15&output=embed"
             className="h-80 w-full border border-line md:h-full md:min-h-[28rem]"
             loading="lazy"
           />

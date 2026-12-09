@@ -7,15 +7,15 @@ import { address, mapsUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Visit",
   description:
-    "The Organic Market and Café is at 5 Druid Avenue, Stirling, in the Adelaide Hills. Hours, directions and a message for the shop.",
+    "The Organic Market and Café is at Adelaide Central Market, 44–60 Gouger Street, Adelaide SA 5000. Hours, directions and a message for the shop.",
 };
 
 export default function VisitPage() {
   return (
     <article>
-      <PageHero title="Stirling, at the start of the Hills" image={{ src: "/assets/shop.webp", alt: "The front of the market at 5 Druid Avenue, under autumn vines", position: "left" }}>
-        The shop and café are in the middle of Stirling, with street parking and local free car
-        parks. The Hills are a short drive from Adelaide.
+      <PageHero title="Find us at Adelaide Central Market" image={{ src: "/assets/shop.webp", alt: "The Organic Market and Café", position: "left" }}>
+        The shop and café are at Adelaide Central Market in the Adelaide CBD, close to public
+        transport and city parking.
       </PageHero>
 
       <section data-pair className="mx-auto grid max-w-5xl gap-10 px-5 py-10 md:grid-cols-2 md:gap-14 md:py-14">

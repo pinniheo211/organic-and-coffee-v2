@@ -172,7 +172,7 @@ export function IngredientStory({ items }: { items: readonly IngredientItem[] })
                   );
                 })}
               </div>
-              <figcaption>Prepared at our café in Stirling</figcaption>
+              <figcaption>Prepared at our café in Adelaide</figcaption>
             </figure>
 
             <div className="ingredient-feature-copy" aria-live="polite">

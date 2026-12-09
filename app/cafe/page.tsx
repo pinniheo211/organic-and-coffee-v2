@@ -9,7 +9,7 @@ import { phoneDisplay, phoneHref } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Café",
   description:
-    "Vegetarian café at the Organic Market in Stirling. Seasonal salads and soups, D'Angelo organic coffee, and room for most dietary requirements.",
+    "Vegetarian café at Adelaide Central Market. Seasonal salads and soups, D'Angelo organic coffee, and room for most dietary requirements.",
 };
 
 const cafePhotos = [
@@ -60,7 +60,7 @@ export default function CafePage() {
             </Link>
           </div>
           <div className="cafe-art-note" data-reveal data-story-copy>
-            <p className="eyebrow">A place for the Hills</p>
+            <p className="eyebrow">A place at the Market</p>
             <h3 className="mt-3 font-serif text-3xl leading-tight text-balance">Good food, good art, good people.</h3>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">
               The café holds a Green Table Award from Environmental Sustainable Savour. Each month,

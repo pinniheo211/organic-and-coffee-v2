@@ -6,7 +6,7 @@ import { CafeMenuCatalog } from "@/components/cafe-menu-catalog";
 export const metadata: Metadata = {
   title: "Café menu",
   description:
-    "Breakfast, lunch, cakes, organic coffee and drinks at The Organic Market and Café in Stirling.",
+    "Breakfast, lunch, cakes, organic coffee and drinks at The Organic Market and Café in Adelaide.",
 };
 
 export default function CafeMenuPage() {
@@ -14,7 +14,7 @@ export default function CafeMenuPage() {
     <article>
       <PageHero title="Café menu" eyebrow="The Organic Market and Café">
         Breakfast, lunch and something from the cabinet, with organic coffee and fresh drinks.
-        Made for the table in Stirling.
+        Made for the table in Adelaide.
       </PageHero>
 
       <div className="mx-auto mt-9 max-w-[76rem] px-5 py-10">

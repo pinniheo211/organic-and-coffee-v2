@@ -12,8 +12,8 @@ export default function ShopPage() {
   return (
     <article>
       <PageHero title="Shop online">
-        Whole foods from the Stirling shelves. Choose home delivery or click and collect at Druid
-        Avenue.
+        Whole foods from our Adelaide shelves. Choose home delivery or click and collect at
+        Adelaide Central Market.
       </PageHero>
       <ShopCatalog />
     </article>

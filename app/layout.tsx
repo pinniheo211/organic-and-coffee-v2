@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s · Organic Market",
   },
   description:
-    "Organic and wholefood market and vegetarian café in Stirling, Adelaide Hills. Supply for kitchens, retailers and households since 1982.",
+    "Organic and wholefood market and vegetarian café at Adelaide Central Market. Supply for kitchens, retailers and households since 1982.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

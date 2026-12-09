@@ -1,15 +1,15 @@
 export const shopUrl = "https://organicmarket.myfoodlink.com/";
-export const mapsUrl = "https://maps.app.goo.gl/UzFGf2cJmp6AVwAQ9";
+export const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Adelaide+Central+Market+44-60+Gouger+Street+Adelaide+SA+5000";
 export const email = "hello@organicmarket.com.au";
 export const phoneDisplay = "(08) 8339 4835";
 export const phoneHref = "tel:+61883394835";
-export const facebookUrl = "https://www.facebook.com/organicmarketandcafe";
-export const instagramUrl = "https://www.instagram.com/theorganicmarketandcafe/";
+export const facebookUrl = "";
+export const instagramUrl = "";
 
 export const address = {
-  line1: "5 Druid Avenue",
-  line2: "Stirling SA 5152",
-  full: "5 Druid Avenue, Stirling SA 5152",
+  line1: "44–60 Gouger Street",
+  line2: "Adelaide SA 5000",
+  full: "44–60 Gouger Street, Adelaide SA 5000",
 };
 
 export const nav = [
@@ -108,6 +108,6 @@ export const buyers = [
   },
   {
     who: "A household",
-    need: "The floor on Druid Avenue, or the online shop with delivery and click and collect.",
+    need: "The shop floor, or the online shop with delivery and click and collect.",
   },
 ] as const;

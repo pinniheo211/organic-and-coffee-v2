@@ -7,7 +7,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Supply",
   description:
-    "Regular organic and wholefood orders for cafés, retailers, offices and households from the Organic Market in Stirling.",
+    "Regular organic and wholefood orders for cafés, retailers, offices and households from the Organic Market in Adelaide.",
 };
 
 const steps = [
@@ -17,11 +17,11 @@ const steps = [
   },
   {
     title: "We answer from the shop",
-    text: "The Stirling floor replies with what we can hold, order in, or suggest from what is already there.",
+    text: "Our Adelaide team replies with what we can hold, order in, or suggest from what is already there.",
   },
   {
     title: "Collect, or we deliver",
-    text: "Pick up from 5 Druid Avenue, use click and collect, or home delivery on the same terms as the online store.",
+    text: "Pick up from 44–60 Gouger Street, use click and collect, or home delivery on the same terms as the online store.",
   },
 ];
 
@@ -30,7 +30,7 @@ export default function SupplyPage() {
     <article>
       <PageHero title="Supply for people who buy every week">
         Cafés, restaurants, retailers and offices use the same floor as the household shop. A
-        regular order is a conversation with Stirling, not a separate warehouse.
+          regular order is a conversation with our Adelaide team, not a separate warehouse.
       </PageHero>
 
       <section data-reveal-group className="mx-auto max-w-[76rem] px-5 py-16 md:py-20">

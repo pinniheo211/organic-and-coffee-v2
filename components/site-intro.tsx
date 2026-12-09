@@ -84,15 +84,8 @@ export function SiteIntro() {
           onComplete: () => { delete header.dataset.siteIntroRunning; },
         }, 1.32)
         .to(backdrop, {
-          yPercent: -100,
-          duration: 1.9,
-          ease: "power2.inOut",
-          force3D: true,
-          clearProps: "willChange",
-        }, 1.32)
-        .to(backdrop, {
           opacity: 0,
-          duration: 1.15,
+          duration: 2.1,
           ease: "power2.inOut",
         }, 1.32)
         .to(title, { opacity: 0, duration: 0.18, ease: "power2.out" }, 2.74);

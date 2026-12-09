@@ -14,10 +14,10 @@ export function ContactLinks({ className = "" }: { className?: string }) {
       {contacts.map(({ name, href, icon, external }) => (
         <a
           key={icon}
-          href={href}
-          target={external ? "_blank" : undefined}
-          rel={external ? "noopener noreferrer" : undefined}
-          aria-label={`${name}${external ? " (opens in a new tab)" : ""}`}
+          href={href || undefined}
+          target={external && href ? "_blank" : undefined}
+          rel={external && href ? "noopener noreferrer" : undefined}
+          aria-label={`${name}${external && href ? " (opens in a new tab)" : ""}`}
           title={name}
           className="contact-icon"
         >

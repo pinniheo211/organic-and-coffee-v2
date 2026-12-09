@@ -7,7 +7,7 @@ import { ImageTrail } from "@/components/ui/image-trail";
 export const metadata: Metadata = {
   title: "Market",
   description:
-    "High quality produce from local and interstate growers, plus bulk, packaged and free-from foods at the Organic Market in Stirling. Shop in store or online.",
+    "High quality produce from local and interstate growers, plus bulk, packaged and free-from foods at the Organic Market in Adelaide. Shop in store or online.",
 };
 
 const marketGallery = [
@@ -18,7 +18,7 @@ const marketGallery = [
   { src: "/assets/juice1.webp", alt: "A freshly pressed juice" },
   { src: "/assets/break1.webp", alt: "A café dish made with fresh ingredients" },
   { src: "/assets/break3.webp", alt: "Seasonal food served at the café" },
-  { src: "/assets/shop.webp", alt: "The Organic Market in Stirling" },
+  { src: "/assets/shop.webp", alt: "The Organic Market" },
 ] as const;
 
 const marketTrailItems = marketGallery.map((image) => image.src);
@@ -29,7 +29,7 @@ export default function MarketPage() {
       <ScrollImageHero
         title="A good food market"
         titleClassName="font-casa-leru"
-        eyebrow="Organic Market · Stirling"
+        eyebrow="Organic Market · Adelaide"
         image={{ src: "/assets/store.webp", alt: "Shelves of pantry goods and fresh produce inside the Organic Market" }}
         lines={["Browse", "our Market."]}
         action={{ href: "/shop", label: "Shop online" }}

@@ -11,7 +11,7 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-welcome">
             <h2 className="font-serif sm:block hidden text-4xl leading-[1.1] tracking-[-0.035em] md:text-5xl">
-              See you<br />in Stirling.
+              See you<br />in Adelaide.
             </h2>
             <address className="mt-6 sm:block hidden text-sm leading-relaxed not-italic text-paper/80">
               {address.line1}<br />{address.line2}
@@ -34,7 +34,7 @@ export function Footer() {
 
         <div className="footer-bottom">
           <p>Organic Market & Café</p>
-          <p>Good food in the Adelaide Hills, since 1982.</p>
+          <p>Good food at Adelaide Central Market, since 1982.</p>
         </div>
       </div>
     </footer>

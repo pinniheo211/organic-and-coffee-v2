@@ -8,7 +8,7 @@ import { ScrollImageHero } from "@/components/scroll-image-hero";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "The Organic Market and Café has connected organic growers with Adelaide Hills households since 1982. Meet the people and story behind Stirling’s local market.",
+    "The Organic Market and Café has connected organic growers with Adelaide households since 1982. Meet the people and story behind our Adelaide Central Market shop.",
 };
 
 export default function AboutPage() {
@@ -17,13 +17,13 @@ export default function AboutPage() {
       <ScrollImageHero
         title="Good food has a long story."
         titleClassName="font-casa-leru"
-        eyebrow="A Stirling original · Since 1982"
+        eyebrow="At Adelaide Central Market · Since 1982"
         image={{ src: "/assets/story2.webp", alt: "A team member serving a customer at the Organic Market counter" }}
         lines={["Good food has a", "long story."]}
         titlePlacement="overlay"
         className="about-scroll-hero"
       >
-        We are an independent market and café in the Adelaide Hills, bringing good growers,
+        We are an independent market and café at Adelaide Central Market, bringing good growers,
         good food and our local community together for more than four decades.
       </ScrollImageHero>
       <section className="about-values section-ornament" aria-labelledby="values-title">
